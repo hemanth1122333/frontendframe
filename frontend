@@ -1,0 +1,144 @@
+import React, { useState } from "react";
+const events = [
+  {
+    id: 1,
+    title: "Tech Talk on AI",
+    date: "2025-12-01",
+    time: "10:00 AM",
+    location: "Seminar Hall - 1",
+    description: "A session on latest trends in Artificial Intelligence."
+  },
+  {
+    id: 2,
+    title: "Hackathon",
+    date: "2025-12-05",
+    time: "9:00 AM",
+    location: "Lab Block",
+    description: "24-hour coding challenge for all branches."
+  },
+  {
+    id: 3,
+    title: "Cultural Fest",
+    date: "2025-12-10",
+    time: "6:00 PM",
+    location: "Open Auditorium",
+    description: "Music, dance, drama and more!"
+  }
+];
+
+// 1) Modal component that shows detailed info about an event
+function EventModal({ event, onClose }) {
+  if (!event) return null; // safety
+
+  return (
+    <div style={styles.backdrop}>
+      <div style={styles.modal}>
+        <h2>{event.title}</h2>
+        <p><b>Date:</b> {event.date}</p>
+        <p><b>Time:</b> {event.time}</p>
+        <p><b>Location:</b> {event.location}</p>
+        <p><b>Details:</b> {event.description}</p>
+
+        {/* 2) Close modal with a button */}
+        <button style={styles.closeBtn} onClick={onClose}>
+          Close
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// Event card
+function EventCard({ event, onClick }) {
+  return (
+    <div style={styles.card} onClick={() => onClick(event)}>
+      <h3>{event.title}</h3>
+      <p>{event.date} • {event.time}</p>
+      <p>{event.location}</p>
+    </div>
+  );
+}
+
+// Main component
+export default function EventsPortal() {
+  // 3) Manage modal visibility using state
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleCardClick = (event) => {
+    setSelectedEvent(event);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedEvent(null);
+  };
+
+  return (
+    <div style={styles.page}>
+      <h1>Upcoming Events</h1>
+
+      <div style={styles.grid}>
+        {events.map((event) => (
+          <EventCard
+            key={event.id}
+            event={event}
+            onClick={handleCardClick} // open modal on click
+          />
+        ))}
+      </div>
+
+      {/* Show modal only when isModalOpen is true */}
+      {isModalOpen && (
+        <EventModal event={selectedEvent} onClose={handleCloseModal} />
+      )}
+    </div>
+  );
+}
+
+// Very simple inline styles (you can replace with CSS)
+const styles = {
+  page: {
+    fontFamily: "sans-serif",
+    padding: "20px"
+  },
+  grid: {
+    display: "flex",
+    gap: "16px",
+    flexWrap: "wrap"
+  },
+  card: {
+    border: "1px solid #ccc",
+    borderRadius: "8px",
+    padding: "12px",
+    width: "220px",
+    cursor: "pointer",
+    boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
+  },
+  backdrop: {
+    position: "fixed",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    background: "rgba(0,0,0,0.5)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center"
+  },
+  modal: {
+    background: "#fff",
+    padding: "20px",
+    width: "400px",
+    borderRadius: "10px",
+    boxShadow: "0 4px 10px rgba(0,0,0,0.2)"
+  },
+  closeBtn: {
+    marginTop: "12px",
+    padding: "8px 16px",
+    border: "none",
+    borderRadius: "6px",
+    cursor: "pointer"
+  }
+};
